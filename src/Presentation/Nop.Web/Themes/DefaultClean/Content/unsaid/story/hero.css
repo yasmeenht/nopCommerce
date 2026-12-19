@@ -141,17 +141,3 @@ body .cake-story+.directory #bakery{padding-top:calc(6vw + 64px)}
  .directory #messages.keepsake>div{padding:42px 7vw 52px}
 }
 
-
-/* === Hero fix (Dec 2026): soft edges on all sides + one stable layout. Remove this block to go back. === */
-.story-stage canvas{-webkit-mask-image:none!important;mask-image:none!important}
-@media(min-aspect-ratio:11/10){
- .story-stage .story-copy,.story-stage .story-copy{left:max(6vw,calc(50vw - 640px));width:min(36vw,520px);top:52%}
- .story-stage canvas,.story-stage canvas{right:auto;left:calc(max(6vw,calc(50vw - 640px)) + min(30vw,430px));top:53%;width:min(64vw,calc(100vw - max(6vw,calc(50vw - 640px)) - min(30vw,430px)),130svh)}
- .story-copy .story-line{max-width:none}
-}
-@media(max-aspect-ratio:3/4){.story-stage canvas{top:clamp(44svh,calc(58svh - 22vw),49svh)!important}}
-/* === Full animation (Dec 2026): no fade; frame bleeds past the screen top/bottom/right so its edges are never visible === */
-@media(min-aspect-ratio:11/10){
- .story-stage canvas{left:calc(63vw - 50svh*1.6)!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;height:100svh!important;width:calc(100svh*1.6)!important;max-width:none!important;z-index:0}
- .story-stage .story-copy,.story-stage .story-nav,.story-stage .story-brand,.story-stage .story-tools{z-index:3}
-}

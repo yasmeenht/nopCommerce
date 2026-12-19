@@ -212,14 +212,11 @@
    const latest=[...log.querySelectorAll('.ua-cards')].pop();
    const products=latest?[...latest.querySelectorAll('.ua-pick')].map(p=>handlers.get(p)).filter(Boolean):[];
    const action=plan(text,products);
-   if(!action)return;
+   // Not sure which card is meant? Let the assistant on the server find the product by name instead of refusing.
+   if(!action||!action.items)return;
    e.preventDefault();e.stopImmediatePropagation();
    input.value='';input.dispatchEvent(new Event('input'));
    row(text,'me');
-   if(!action.items){
-     row(t('Nothing was added. Choose a product above, or type its exact name and quantity. Use “Size, note or qty” for custom text.','ما أضفت إشي. اختار المنتج من فوق أو اكتب اسمه والكمية. للكتابة استخدم خيار الرسالة.'),'bot');
-     return;
-   }
    ordering=true;send.disabled=true;input.readOnly=true;
    const reply=row(t('Checking with the store…','لحظة، عم بتأكد…'),'bot');
    try{

@@ -1,0 +1,158 @@
+@model TopicModel
+
+@using Nop.Core.Domain.Seo
+@using Nop.Core.Domain.Topics
+@using Nop.Services.Helpers
+
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+
+@{
+    var isPopup = ViewBag.IsPopup ?? false;
+
+    if (!isPopup)
+    {
+        Layout = "_ColumnsOne";
+    }
+
+    if (!Model.IsPasswordProtected)
+    {
+        //title
+        NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Title);
+        //meta
+        NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+        NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    }
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var topicUrl = (await NopUrl.RouteGenericUrlAsync<Topic>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(topicUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    //page class
+    NopHtml.AppendPageCssClassParts("html-topic-page");
+}
+@if (Model.IsPasswordProtected)
+{
+    <script asp-location="Footer">
+        $(function() {
+            $('#button-password').on('click', function () {
+                var postData = {
+                    id: $("#topic-@Model.Id").val(),
+                    password: $('#password').val()
+                };
+                addAntiForgeryToken(postData);
+
+                $.ajax({
+                    cache: false,
+                    type: "POST",
+                    url: "@Url.RouteUrl(NopRouteNames.Ajax.TOPIC_AUTHENTICATE)",
+                    data: postData,
+                    dataType: "json",
+                    success: function (data, textStatus, jqXHR) {
+                        if (data.Authenticated) {
+                            $('#ph-topic #ph-title h1').html(data.Title);
+                            if ($('#ph-topic #ph-title h1').text().length == 0) {
+                                $('#ph-title').hide();
+                            }
+                            $('#ph-topic .page-body').html(data.Body);
+                            $('#ph-password').hide();
+                            $('#ph-topic').show();
+                            //we need to re-run the validation plugin after the content is loaded after successful authentication
+                            $.validator.unobtrusive.parse('#ph-topic');
+                        }
+                        else {
+                            $('#password-error').text(data.Error).fadeIn("slow");
+                            $('#ph-password #password').select().focus();
+                        }
+                    }
+                });
+                return false;
+            });
+        });
+
+        $(function() {
+            $('#ph-topic').hide();
+            $('#ph-password #password').select().focus();
+        });
+    </script>
+    <div class="topic-password" id="ph-password">
+        <form asp-route="@NopRouteNames.Ajax.TOPIC_AUTHENTICATE" method="post" autocomplete="off">
+            <input asp-for="Id" id="topic-@Model.Id" type="hidden" />
+            <label for="password" class="enter-password-title">
+                @T("Topic.EnterPassword")
+            </label>
+            <div class="enter-password-form">
+                <input name="password" id="password" type="password" />
+                <button type="submit" id="button-password" class="button-1 topic-password-button">@T("Topic.Button")</button>
+            </div>
+            <div class="password-error" id="password-error" style="display: none;"></div>
+        </form>
+    </div>
+}
+<div class="page topic-page" id="ph-topic">
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsTop, additionalData = Model })
+    <div class="page-title" id="ph-title">
+        <h1>@Model.Title</h1>
+    </div>
+    <div class="page-body">
+@if (!Model.IsPasswordProtected && Model.Body?.Contains("You can edit this in the admin site") == true &&
+            (Model.SeName is "about-us" or "shipping-returns" or "privacy-notice" or "conditions-of-use"))
+        {
+            <article class="bakery-info">
+                <div class="bakery-copy">
+                    <p class="bakery-kicker">UNSAID · Amman</p>
+                    @switch (Model.SeName)
+                    {
+                        case "about-us":
+                            <h2>From our ovens in Amman</h2>
+                            <p>UNSAID is a pâtisserie in Amman. We bake for birthdays, long-awaited visits and the quiet pleasure of a croissant with coffee.</p>
+                            <p>Our signature is a heart-shaped cake with a short message piped by hand. Choose a design that says what you mean, or add your own words on cakes with a custom text option.</p>
+                            <p>For the rest of the table, there are fruit tarts, buttery pastries, cookies and gift boxes to share.</p>
+                            <a class="bakery-action" href="~/shop">Explore the bakery →</a>
+                            break;
+                        case "shipping-returns":
+                            <h2>Getting your order</h2>
+                            <p>Allow 48 hours for a made-to-order cake. Choose delivery in Amman or studio pickup at checkout and check the date before confirming.</p>
+                            <h3>Delivery or pickup</h3>
+                            <p>For delivery, enter the recipient’s phone number and a complete address, including the building and apartment. Review the delivery fee in your order summary. For pickup, check the collection point shown at checkout.</p>
+                            <h3>Changes, returns and refunds</h3>
+                            <p>If you need a change, contact us as soon as possible. For a damaged or incorrect item, include your order number and a description of what arrived. Please check with us before bringing food back to the studio.</p>
+                            break;
+                        case "privacy-notice":
+                            <h2>Your information</h2>
+                            <p>Checkout asks for contact and address details so we can prepare your order and arrange delivery or pickup. Your order also includes the products, selected options and any messages you add.</p>
+                            <h3>Your account and cart</h3>
+                            <p>The store uses cookies to maintain your session and cart. Sign in to review your orders or update saved addresses. Sign out when using a shared device.</p>
+                            <h3>Chat and enquiries</h3>
+                            <p>The UNSAID Concierge may send your chat messages to Groq to generate replies. Keep passwords, payment details and private messages out of chat. For questions about your information, use our contact form.</p>
+                            break;
+                        case "conditions-of-use":
+                            <h2>Before you order</h2>
+                            <p>Review the size, quantity, price in JOD and collection or delivery details before placing your order. The order summary shows the total for your selections.</p>
+                            <h3>Personalised cakes</h3>
+                            <p>Use the custom text field where available and check spelling carefully. A note for the bakery is separate from the words you want on the cake. Hand-piped details may vary slightly from the photo.</p>
+                            <h3>Food allergies</h3>
+                            <p>If you have an allergy, ask us about ingredients and possible cross-contact before ordering. A product photo or chatbot suggestion cannot confirm that an item is safe for you.</p>
+                            break;
+                    }
+                    @if (Model.SeName != "about-us")
+                    {
+                        <a class="bakery-action" href="~/contactus">Contact us →</a>
+                    }
+                </div>
+                @if (Model.SeName == "about-us")
+                {
+                    <img src="~/Themes/DefaultClean/Content/unsaid/hearts/141.png" alt="A signature UNSAID heart cake" />
+                }
+            </article>
+        }
+        else
+        {
+            @Html.Raw(Model.Body)
+        }
+
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CustomerTopicDetailsBottom, additionalData = Model })
+</div>

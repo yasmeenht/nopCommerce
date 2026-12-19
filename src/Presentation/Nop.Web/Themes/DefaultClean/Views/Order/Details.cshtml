@@ -26,6 +26,10 @@
         });
     </script>
 }
+@if (!Model.PrintMode)
+{
+    <link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/order-details.css" asp-append-version="true" />
+}
 <div class="page order-details-page">
     @if (!Model.PrintMode)
     {
@@ -573,6 +577,10 @@
                 }
             </div>
             <div class="section totals">
+                @if (!Model.PrintMode)
+                {
+                    <h2 class="title">Order summary</h2>
+                }
                 <div class="total-info">
                     <table class="cart-total">
                         <tbody>

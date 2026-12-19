@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Nop.Core;
 using Nop.Core.Domain.Catalog;
+using Nop.Core.Domain.Orders;
 using Nop.Services.Catalog;
 using Nop.Services.Customers;
 using Nop.Services.Discounts;
@@ -28,6 +29,7 @@ public class CatalogItem
     public bool InStock { get; set; }
     public bool Customizable { get; set; }
     public List<string> Options { get; set; } = new();
+    public string SizesText { get; set; }
     public string Url { get; set; }
     public string Image { get; set; }
     public string SearchText { get; set; }
@@ -68,6 +70,9 @@ public class StoreKnowledge
     private readonly ITopicService _topicService;
     private readonly IUrlRecordService _urlRecordService;
     private readonly IWorkContext _workContext;
+    private readonly IShoppingCartService _cartService;
+    private readonly IOrderTotalCalculationService _totals;
+    private readonly IProductAttributeParser _attributeParser;
 
     public StoreKnowledge(ICategoryService categoryService,
         ICustomerService customerService,
@@ -83,8 +88,14 @@ public class StoreKnowledge
         IStoreContext storeContext,
         ITopicService topicService,
         IUrlRecordService urlRecordService,
-        IWorkContext workContext)
+        IWorkContext workContext,
+        IShoppingCartService cartService,
+        IOrderTotalCalculationService totals,
+        IProductAttributeParser attributeParser)
     {
+        _attributeParser = attributeParser;
+        _cartService = cartService;
+        _totals = totals;
         _categoryService = categoryService;
         _customerService = customerService;
         _discountService = discountService;
@@ -123,10 +134,24 @@ public class StoreKnowledge
                 .Select(pc => categoryNames.GetValueOrDefault(pc.CategoryId)).Where(n => n != null).Distinct().ToList();
 
             var options = new List<string>();
+            string sizesText = null;
             foreach (var m in await _productAttributeService.GetProductAttributeMappingsByProductIdAsync(p.Id))
             {
                 var attr = await _productAttributeService.GetProductAttributeByIdAsync(m.ProductAttributeId);
-                if (attr != null) options.Add(await _localizationService.GetLocalizedAsync(attr, x => x.Name, language.Id));
+                if (attr == null) continue;
+                var attrName = await _localizationService.GetLocalizedAsync(attr, x => x.Name, language.Id);
+                options.Add(attrName);
+                if (attrName.Contains("Size", StringComparison.OrdinalIgnoreCase) && !p.CallForPrice)
+                {
+                    var parts = new List<string>();
+                    foreach (var v in await _productAttributeService.GetProductAttributeValuesAsync(m.Id))
+                    {
+                        var vName = await _localizationService.GetLocalizedAsync(v, x => x.Name, language.Id);
+                        var vPrice = v.PriceAdjustmentUsePercentage ? p.Price * (1 + v.PriceAdjustment / 100m) : p.Price + v.PriceAdjustment;
+                        parts.Add($"{vName} {await _priceFormatter.FormatPriceAsync(vPrice)}");
+                    }
+                    if (parts.Count > 0) sizesText = string.Join(" / ", parts);
+                }
             }
 
             var name = await _localizationService.GetLocalizedAsync(p, x => x.Name, language.Id);
@@ -149,6 +174,7 @@ public class StoreKnowledge
                 InStock = inStock,
                 Customizable = customizable,
                 Options = options,
+                SizesText = sizesText,
                 Url = url.RouteUrl("ProductDetails", new { SeName = seName }) ?? "/" + seName,
                 Image = picture == null ? null : (await _pictureService.GetPictureUrlAsync(picture, 240)).Url,
                 SearchText = Lexicon.Normalize($"{name} {shortDesc} {fullDesc} {string.Join(' ', cats)}")
@@ -205,6 +231,77 @@ public class StoreKnowledge
         foreach (var o in await _orderService.SearchOrdersAsync(storeId: store.Id, customerId: customer.Id, pageSize: 5))
             list.Add($"Order #{o.CustomOrderNumber} ({o.CreatedOnUtc:yyyy-MM-dd}): order {o.OrderStatus}, payment {o.PaymentStatus}, delivery {o.ShippingStatus}, total {await _priceFormatter.FormatPriceAsync(o.OrderTotal)}");
         return (true, list);
+    }
+
+    /// <summary>The CURRENT shopper's own cart (server-side identity only): item lines and the subtotal after discounts.</summary>
+    public async Task<(List<string> Lines, string SubTotal, int Count)> GetMyCartAsync()
+    {
+        var customer = await _workContext.GetCurrentCustomerAsync();
+        var store = await _storeContext.GetCurrentStoreAsync();
+        var cart = await _cartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, store.Id);
+        var lines = new List<string>();
+        foreach (var item in cart)
+        {
+            var product = await _productService.GetProductByIdAsync(item.ProductId);
+            if (product == null) continue;
+            var (lineTotal, _, _, _) = await _cartService.GetSubTotalAsync(item, true);
+            var name = await _localizationService.GetLocalizedAsync(product, x => x.Name);
+            lines.Add($"{item.Quantity} × {name} = {await _priceFormatter.FormatPriceAsync(lineTotal)}");
+        }
+        if (cart.Count == 0) return (lines, null, 0);
+        var (discount, _, _, subTotalWithDiscount, _) = await _totals.GetShoppingCartSubTotalAsync(cart, false);
+        var sub = await _priceFormatter.FormatPriceAsync(subTotalWithDiscount) + (discount > 0 ? $" (after {await _priceFormatter.FormatPriceAsync(discount)} discount)" : "");
+        return (lines, sub, cart.Sum(c => c.Quantity));
+    }
+
+    /// <summary>The CURRENT shopper's own wishlist (server-side identity only).</summary>
+    public async Task<List<(int ProductId, string Name, string Line)>> GetMyWishlistAsync()
+    {
+        var customer = await _workContext.GetCurrentCustomerAsync();
+        var store = await _storeContext.GetCurrentStoreAsync();
+        var list = new List<(int, string, string)>();
+        foreach (var item in await _cartService.GetShoppingCartAsync(customer, ShoppingCartType.Wishlist, store.Id))
+        {
+            var product = await _productService.GetProductByIdAsync(item.ProductId);
+            if (product == null) continue;
+            var name = await _localizationService.GetLocalizedAsync(product, x => x.Name);
+            var (unit, _, _) = await _cartService.GetUnitPriceAsync(item, true);
+            list.Add((product.Id, name, $"{name} – {await _priceFormatter.FormatPriceAsync(unit)}"));
+        }
+        return list;
+    }
+
+    /// <summary>Adds a product to the current shopper's wishlist (required options get their default/first value, e.g. Size: Small). Returns null on success or the store's warning.</summary>
+    public Task<string> AddToMyWishlistAsync(int productId) => AddToMyListAsync(productId, ShoppingCartType.Wishlist, 1);
+    public Task<string> AddToMyCartAsync(int productId, int quantity) => AddToMyListAsync(productId, ShoppingCartType.ShoppingCart, Math.Clamp(quantity, 1, 20));
+
+    private async Task<string> AddToMyListAsync(int productId, ShoppingCartType type, int quantity)
+    {
+        var product = await _productService.GetProductByIdAsync(productId);
+        if (product == null || !product.Published || product.Deleted) return "not found";
+        var customer = await _workContext.GetCurrentCustomerAsync();
+        var store = await _storeContext.GetCurrentStoreAsync();
+        if (type == ShoppingCartType.Wishlist && (await _cartService.GetShoppingCartAsync(customer, ShoppingCartType.Wishlist, store.Id)).Any(i => i.ProductId == productId)) return null; // already there
+        var xml = string.Empty;
+        foreach (var m in await _productAttributeService.GetProductAttributeMappingsByProductIdAsync(productId))
+        {
+            if (!m.IsRequired || !m.ShouldHaveValues()) continue;
+            var values = await _productAttributeService.GetProductAttributeValuesAsync(m.Id);
+            var v = values.FirstOrDefault(x => x.IsPreSelected) ?? values.FirstOrDefault();
+            if (v != null) xml = _attributeParser.AddProductAttribute(xml, m, v.Id.ToString());
+        }
+        var warnings = await _cartService.AddToCartAsync(customer, product, type, store.Id, xml, quantity: quantity);
+        return warnings.Count == 0 ? null : string.Join(" ", warnings);
+    }
+
+    /// <summary>Removes a product from the current shopper's own wishlist.</summary>
+    public async Task<bool> RemoveFromMyWishlistAsync(int productId)
+    {
+        var customer = await _workContext.GetCurrentCustomerAsync();
+        var store = await _storeContext.GetCurrentStoreAsync();
+        var items = (await _cartService.GetShoppingCartAsync(customer, ShoppingCartType.Wishlist, store.Id)).Where(i => i.ProductId == productId).ToList();
+        foreach (var i in items) await _cartService.DeleteShoppingCartItemAsync(i);
+        return items.Count > 0;
     }
 
     public static string StripHtml(string html) =>

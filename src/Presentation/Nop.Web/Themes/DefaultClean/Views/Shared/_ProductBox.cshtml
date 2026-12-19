@@ -23,7 +23,6 @@
     }
 
     var addtowishlistlink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_CATALOG, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.Wishlist, quantity = quantity });
-    var addtocomparelink = Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_COMPARE, new { productId = Model.Id });
 }
 <article class="product-item" data-productid="@Model.Id">
     <div class="picture">
@@ -136,10 +135,6 @@
                     }
                     <div class="u-qty" role="group" aria-label="@T("ShoppingCart.Quantity")"><button type="button" data-step="-1" aria-label="−">−</button><input type="number" min="1" max="99" value="1" inputmode="numeric" aria-label="@T("ShoppingCart.Quantity")" /><button type="button" data-step="1" aria-label="+">+</button></div>
                     <button type="button" class="button-2 product-box-add-to-cart-button" data-u-add="@Url.RouteUrl(NopRouteNames.Ajax.ADD_PRODUCT_TO_CART_DETAILS, new { productId = Model.Id, shoppingCartTypeId = (int)ShoppingCartType.ShoppingCart })"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2M9 14h6m-3-3v6"/></svg><span>@T("Unsaid.Shop.Add")</span></button>
-                }
-                @if (!Model.ProductPrice.DisableAddToCompareListButton)
-                {
-                    <button type="button" class="button-2 add-to-compare-list-button" title="@T("ShoppingCart.AddToCompareList")" onclick="AjaxCart.addproducttocomparelist('@addtocomparelink');return false;" aria-label="@T("ShoppingCart.AddToCompareList")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4m5 14H4l4 4"/></svg></button>
                 }
                 @if (!Model.ProductPrice.DisableWishlistButton)
                 {

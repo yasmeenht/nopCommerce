@@ -300,10 +300,6 @@
                         {
                             <button type="submit" name="addtocartbutton" class="button-2 wishlist-add-to-cart-button">@T("ShoppingCart.AddToCart")</button>
                         }
-                        @if (Model.IsEditable && Model.EmailWishlistEnabled)
-                        {
-                            <button type="button" class="button-2 email-a-friend-wishlist-button" onclick="setLocation('@Url.RouteUrl(NopRouteNames.Standard.EMAIL_WISHLIST, new { wishlistId = Model.ListId })')">@T("Wishlist.EmailAFriend")</button>
-                        }
                         @if (Model.IsEditable && Model.AllowMultipleWishlist && Model.ListId > 0)
                         {
                             <button type="button" name="deletewishlistbutton" class="button-2 delete-wishlist-button" onclick="deleteCustomWishlist()">
@@ -343,14 +339,6 @@
                     }
                 }
             </script>
-        }
-        @if (Model.IsEditable && Model.Items.Count > 0)
-        {
-            var wishlistUrl = Url.RouteUrl(NopRouteNames.General.WISHLIST, new { customerGuid = Model.CustomerGuid, list = Model.ListId }, webHelper.GetCurrentRequestProtocol());
-            <div class="share-info">
-                <span class="share-label">@T("Wishlist.YourWishlistURL"):</span>
-                <a href="@wishlistUrl" class="share-link">@wishlistUrl</a>
-            </div>
         }
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.WishlistBottom, additionalData = Model })
     </div>

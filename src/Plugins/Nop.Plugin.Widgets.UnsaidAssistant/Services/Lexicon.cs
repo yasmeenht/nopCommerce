@@ -31,6 +31,7 @@ public static partial class Lexicon
         new("croissant", new[] { "croissant", "pain au chocolat" }, "Croissants & Pastries"),
         new("tart", new[] { "tart" }, "Tarts & Pies"),
         new("cookie", new[] { "cookie" }, "Cookies & Brownies"),
+        new("kids", new[] { "cookie", "brownie", "cupcake", "mini" }),
         new("pastry", new[] { "croissant", "tart", "cookie", "pain au chocolat" }),
         new("coffee", new[] { "croissant", "pain au chocolat", "cookie", "tart", "coffee", "espresso" }, Intent: "pairing"),
         new("sweet", Array.Empty<string>()),
@@ -76,6 +77,8 @@ public static partial class Lexicon
         new("payment", Array.Empty<string>(), Intent: "payment"),
         new("discount", Array.Empty<string>(), Intent: "discount"),
         new("order", Array.Empty<string>(), Intent: "order"),
+        new("cart", Array.Empty<string>(), Intent: "cart"),
+        new("wishlist", Array.Empty<string>(), Intent: "wishlist"),
         new("category", Array.Empty<string>(), Intent: "category"),
         new("greeting", Array.Empty<string>(), Intent: "greeting"),
         new("thanksbye", Array.Empty<string>(), Intent: "bye"),
@@ -152,6 +155,7 @@ public static partial class Lexicon
         Add("friend", "friend", "bestie", "bff", "صاحبي", "صاحبتي", "صديقي", "صديقتي", "رفيقتي", "sa7bti", "sa7bi");
         Add("teacher", "teacher", "mentor", "معلم", "معلمة", "معلمتي", "استاذ", "أستاذ", "استاذة", "مس", "teacher's");
         Add("anniversary", "anniversary", "ذكرى");
+        Add("kids", "kid", "kids", "children", "child", "kiddos", "اطفال", "أطفال", "ولاد", "الاولاد", "wlad", "atfal");
         Add("gift", "gift", "present", "surprise", "هدية", "هديه", "هدايا", "مفاجأة", "مفاجئة", "hdeyeh", "hdiyye", "hadiyye");
 
         Add("cheaper", "cheaper", "cheapest", "cheap", "less", "affordable", "budget", "ارخص", "أرخص", "رخيص", "رخيصة", "ارخصلي", "arkhas", "ar5as", "r5ees");
@@ -166,6 +170,8 @@ public static partial class Lexicon
         Add("payment", "pay", "payment", "paypal", "card", "visa", "cash", "cod", "دفع", "الدفع", "بدفع", "ادفع", "فيزا", "كاش", "كاشات", "باي_بال", "edfa3", "bedfa3", "kash");
         Add("discount", "discount", "discounts", "coupon", "coupons", "offer", "offers", "sale", "promo", "promotion", "code",
             "خصم", "خصومات", "كوبون", "كود", "عرض", "عروض", "تخفيض", "تخفيضات", "تنزيلات", "5asm", "khasm", "3rood", "3ard");
+        Add("wishlist", "wishlist", "wish list", "wishlists", "favorites", "favourites", "favorite", "saved", "المفضلة", "مفضلة", "المفضله", "قائمة الأمنيات", "قائمة الامنيات", "الويش ليست", "wishlist");
+        Add("cart", "cart", "basket", "bag", "total", "subtotal", "سلة", "السلة", "سلتي", "بالسلة", "المجموع", "مجموع", "الحساب", "كم المجموع", "salle", "salti", "majmoo3", "added", "i added", "ضفت", "ضفتهم", "حطيت");
         Add("order", "order", "orders", "tracking", "track", "طلب", "طلبي", "طلبيتي", "طلبية", "طلباتي", "الطلب", "تتبع", "اوردر", "أوردر", "talabi", "talabiyti", "order");
         Add("category", "category", "categories", "sections", "collections", "menu", "اقسام", "أقسام", "الأقسام", "فئات", "تصنيفات", "منيو", "aqsam");
         Add("greeting", "hi", "hello", "hey", "salam", "marhaba", "مرحبا", "مرحبتين", "السلام", "سلام", "اهلا", "أهلا", "هلا", "هاي", "صباح", "مساء", "ahlan", "hala", "mar7aba");

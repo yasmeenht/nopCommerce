@@ -189,3 +189,21 @@
     }).observe(opc, { attributes: true, subtree: true, attributeFilter: ['class'] });
     sync();
 })();
+;(() => {
+  const clearSheet = () => document.getElementById('unsaid-print-sheet')?.remove();
+  window.addEventListener('beforeprint', () => {
+    clearSheet();
+    const receipt = document.querySelector('#opc-confirm_order.active .receipt-paper, .shopping-cart-page .receipt-paper');
+    if (!receipt) return;
+    const sheet = document.createElement('div');
+    sheet.id = 'unsaid-print-sheet';
+    sheet.className = 'cart-footer';
+    const copy = receipt.cloneNode(true);
+    copy.querySelectorAll('button,input,script,.terms-of-service,.checkout-buttons,.addon-buttons,.receipt-print,.receipt-printer').forEach(el => el.remove());
+    copy.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+    sheet.append(copy);
+    document.body.append(sheet);
+  });
+  window.addEventListener('afterprint', clearSheet);
+})();
+

@@ -5,14 +5,27 @@
         <div class="u-footer-intro">
             <p class="u-footer-tagline">@T("Unsaid.Footer.Tagline")</p>
             <p>@T("Unsaid.Footer.Blurb")</p>
-            <div class="social">@await Component.InvokeAsync(typeof(SocialButtonsViewComponent))</div>
-        </div>
-        <section class="footer-upper">
-            @await Component.InvokeAsync(typeof(FooterMenuViewComponent))
-        </section>
-        <div class="u-footer-news">
-            @await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))
-        </div>
+</div>
+        <nav class="bakery-links" aria-label="Bakery">
+            <h2>The bakery</h2>
+            <a href="~/shop">Explore the bakery</a>
+            <a href="~/about-us">About us</a>
+            <a href="~/contactus">Contact us</a>
+        </nav>
+        <nav class="bakery-links" aria-label="Customer">
+            <h2>Your account</h2>
+            <a href="~/customer/info">My account</a>
+            <a href="~/order/history">Orders</a>
+            <a href="~/wishlist">Wishlist</a>
+            <a href="~/cart">Shopping cart</a>
+        </nav>
+        <nav class="bakery-links" aria-label="Ordering information">
+            <h2>Good to know</h2>
+            <a href="~/shipping-returns">Shipping &amp; returns</a>
+            <a href="~/privacy-notice">Privacy notice</a>
+            <a href="~/conditions-of-use">Conditions of use</a>
+        </nav>
+
     </div>
     <p class="u-wordmark" dir="ltr" aria-hidden="true">Unsaid</p>
     <section class="footer-lower">

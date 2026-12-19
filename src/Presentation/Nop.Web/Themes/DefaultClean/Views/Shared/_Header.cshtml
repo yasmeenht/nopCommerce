@@ -1,0 +1,33 @@
+@{
+    var nav = new[] { ("~/shop", "Unsaid.Nav.Explore") };
+    var path = Context.Request.Path.Value ?? "";
+}
+<header class="header u-header">
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    <div class="u-announce">
+        <p>@T("Unsaid.Announce")</p>
+        <div class="header-selectors-wrapper">
+            @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderSelectors })
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    <div class="u-bar">
+        <a class="signature u-logo" href="@Url.Content("~/")" dir="ltr">Unsaid<small>Pâtisserie</small></a>
+        <nav class="u-nav" aria-label="Main">
+            @foreach (var (href, key) in nav)
+            {
+                var active = href.Length > 3 && !href.Contains('#') && path.StartsWith(href[1..], StringComparison.OrdinalIgnoreCase);
+                <a href="@Url.Content(href)" class="@(active ? "active" : null)">@T(key)</a>
+            }
+        </nav>
+        <div class="u-tools">
+            <div class="header-links-wrapper">
+                @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+                @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+            </div>
+        </div>
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</header>

@@ -1,0 +1,82 @@
+@model Nop.Plugin.Payments.CliQ.Models.PaymentInfoModel
+@{
+    Layout = "";
+}
+<style>
+    .cq{display:grid;place-items:center;padding:12px 0;text-align:start;color:#5e1a24}
+    .cq-card{width:min(100%,460px);box-sizing:border-box;padding:24px 22px 0;border-radius:28px;background:#fffaf5;border:1px solid #f1dccf;box-shadow:0 18px 40px -22px rgba(94,26,36,.35);overflow:hidden}
+    .cq-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .cq-h{margin:0;font-size:18px;line-height:24px;font-weight:600;color:#5e1a24}
+    .cq-pill{font-size:12px;line-height:24px;padding:0 12px;border-radius:999px;background:#f6e4da;color:#8a3a46;white-space:nowrap}
+    .cq-ticket{position:relative;margin-top:16px;height:86px;border-radius:16px;color:#fff;background:linear-gradient(120deg,#5e1a24 0%,#8e2f3e 55%,#c25b6b 100%);
+        -webkit-mask:radial-gradient(circle 8px at 72% 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 72% 100%,#0000 96%,#000) bottom/100% 51% no-repeat;
+        mask:radial-gradient(circle 8px at 72% 0,#0000 96%,#000) top/100% 51% no-repeat,radial-gradient(circle 8px at 72% 100%,#0000 96%,#000) bottom/100% 51% no-repeat}
+    .cq-seam{position:absolute;left:72%;top:12px;bottom:12px;border-left:1px dashed rgba(255,255,255,.45)}
+    .cq-tag{position:absolute;left:16px;top:13px;font-size:9px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+    .cq-brand{position:absolute;left:16px;top:30px;font-size:32px;line-height:36px;font-weight:800;letter-spacing:-.02em}
+    .cq-brand i{font-style:normal;color:#f6c9cf}
+    .cq-ar{position:absolute;left:72%;right:0;top:0;bottom:0;display:grid;place-items:center;font-size:13px;font-weight:700}
+    .cq-sec{margin-top:20px}
+    .cq-field{display:block;margin-top:10px;border:1.5px solid #ecd3c6;border-radius:18px;padding:10px 16px;background:#fff;transition:border-color .2s,box-shadow .2s}
+    .cq-field:focus-within{border-color:#5e1a24;box-shadow:0 0 0 4px rgba(94,26,36,.1)}
+    .cq-lbl{display:block;font-size:12px;line-height:16px;color:#a0646d}
+    .cq .cq-in{display:block;width:100%;box-sizing:border-box;margin-top:2px;padding:0!important;border:0!important;outline:none!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;height:auto!important;min-height:0!important;color:#5e1a24!important;-webkit-text-fill-color:#5e1a24;font:inherit;font-size:17px;line-height:26px;font-weight:600}
+    .cq .cq-in::placeholder{color:#cfa9ae;-webkit-text-fill-color:#cfa9ae;font-weight:500}
+    .cq-hint{margin:8px 0 0;font-size:13px;line-height:18px;color:#a0646d}
+    .cq-opts{margin-top:10px;border:1px solid #f1dccf;border-radius:18px;overflow:hidden;background:#fdf1ea}
+    .cq-opt{display:flex;align-items:center;gap:14px;min-height:58px;padding:0 16px}
+    .cq-opt+.cq-opt{border-top:1px solid #f1dccf}
+    .cq-n{flex:none;width:24px;height:24px;border-radius:999px;display:grid;place-items:center;font-size:12px;font-weight:700;background:#5e1a24;color:#fff}
+    .cq-o1{display:block;font-size:15px;font-weight:600;color:#5e1a24}
+    .cq-o2{display:block;font-size:13px;line-height:18px;color:#a0646d}
+    .cq-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px -22px 0;padding:16px 22px;background:#f6e4da}
+    .cq-tl{display:block;font-size:12px;line-height:16px;color:#a0646d}
+    .cq-amt{display:block;font-size:22px;line-height:28px;font-weight:700;color:#5e1a24;font-variant-numeric:tabular-nums}
+    .cq-safe{display:flex;align-items:center;gap:8px;font-size:13px;color:#2f7a4b;white-space:nowrap}
+</style>
+
+<div class="cq">
+    <div class="cq-card">
+        <div class="cq-head">
+            <h3 class="cq-h">Pay with CliQ</h3>
+            <span class="cq-pill">Instant · secure</span>
+        </div>
+
+        <div class="cq-ticket" aria-hidden="true">
+            <span class="cq-seam"></span>
+            <span class="cq-tag">Instant transfer</span>
+            <span class="cq-brand">Cli<i>Q</i></span>
+        </div>
+
+        <div class="cq-sec">
+            <h3 class="cq-h">Your CliQ alias</h3>
+            <label class="cq-field" for="CliqAlias">
+                <span class="cq-lbl">Alias or mobile number</span>
+                <input class="cq-in" type="text" id="CliqAlias" name="CliqAlias" value="@Model.CliqAlias"
+                       placeholder="AHMAD123 or 0791234567" autocomplete="off" maxlength="50" />
+            </label>
+            <p class="cq-hint">The alias or mobile number linked to your bank's CliQ service.</p>
+        </div>
+
+        <div class="cq-sec">
+            <h3 class="cq-h">How it works</h3>
+            <div class="cq-opts">
+                <div class="cq-opt"><span class="cq-n">1</span><span><span class="cq-o1">Enter your alias</span><span class="cq-o2">Then press Continue below</span></span></div>
+                <div class="cq-opt"><span class="cq-n">2</span><span><span class="cq-o1">Confirm your order</span><span class="cq-o2">On the next checkout step</span></span></div>
+                <div class="cq-opt"><span class="cq-n">3</span><span><span class="cq-o1">Approve in your bank app</span><span class="cq-o2">We confirm as soon as it arrives</span></span></div>
+            </div>
+        </div>
+
+        <div class="cq-foot">
+            <div>
+                <span class="cq-tl">Total</span>
+                <span class="cq-amt">@(string.IsNullOrEmpty(Model.OrderTotal) ? "—" : Model.OrderTotal)</span>
+            </div>
+            <span class="cq-safe">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="currentColor" opacity=".18"/><path d="M8 12.3l3 2.9 5-5.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Secure payment
+            </span>
+        </div>
+    </div>
+</div>
+

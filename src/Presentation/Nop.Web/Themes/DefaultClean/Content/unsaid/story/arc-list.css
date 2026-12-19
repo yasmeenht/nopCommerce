@@ -1,0 +1,51 @@
+/* Keep the photograph in its own column, free of text and overlays. */
+.directory #messages.heart-arc.arc-list{
+ --edge:clamp(28px,4.6vw,112px);
+ grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ grid-template-rows:auto minmax(0,1fr) auto;
+ height:clamp(480px,50vw,92svh);min-height:480px;
+ background:radial-gradient(ellipse at left,#701e36,#501225 65%);
+}
+.arc-list .arc-heading{grid-area:1/1;display:flex;align-items:center;justify-content:space-between;padding:clamp(25px,3vw,65px) var(--edge) 0}
+.arc-list .arc-count{font:500 13px Arial;color:#ecc2ad;letter-spacing:.14em}
+.arc-list .arc-wheel{grid-area:2/1;position:relative;overflow:hidden;cursor:ns-resize;min-height:0;mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.arc-list .arc-wheel a{
+ position:absolute;top:calc(50% + var(--step,0)*19%);left:calc(var(--edge) - var(--inset,0)*.54vw);
+ right:auto;width:auto;aspect-ratio:auto;display:flex;align-items:baseline;gap:clamp(10px,1.3vw,32px);
+ color:#fff2e2;white-space:nowrap;border-radius:0;box-shadow:none;overflow:visible;
+ transform-origin:0 50%;transform:translateY(-50%) rotate(var(--angle));opacity:var(--light,0);
+ transition:top .52s ease,left .52s ease,transform .52s ease,opacity .36s;
+}
+.arc-list .arc-wheel a span{font:500 min(3.85vw,7.25svh)/1.12 Fraunces,Georgia,serif;letter-spacing:-.04em;transform-origin:left center;transform:scale(var(--scale,.65));transition:transform .5s}
+.arc-list .arc-wheel a small{font:600 clamp(10px,.75vw,16px) Arial;letter-spacing:.12em;color:#f3bfa8}
+.arc-list .arc-wheel a[aria-current=true] span{font-style:italic;color:#ffd9c7}
+.arc-list .arc-wheel a:hover,.arc-list .arc-wheel a:focus-visible{opacity:1}
+.arc-list .arc-photo{grid-area:1/2/4/3;align-self:stretch;aspect-ratio:auto;min-width:0;min-height:0;background:#ead2be}
+.arc-list .arc-photo img{object-position:50% 50%}
+.arc-list .arc-copy{grid-area:3/1;padding:0 0 clamp(25px,3vw,65px);margin:0 var(--edge);border-top:1px solid #ffe1d338;display:grid;grid-template-columns:1fr auto;align-items:center;gap:18px 12px}
+.arc-list .arc-info{grid-column:1/-1;margin:0;padding-top:20px}
+.arc-list .arc-info p{font:400 clamp(15px,1.16vw,24px)/1.35 Arial;color:#ffeadc}
+.arc-list .arc-buy{justify-self:start;white-space:nowrap}
+.arc-list .arc-controls{margin:0;gap:8px}
+@media(min-aspect-ratio:21/10) and (min-width:1100px){
+ .directory #messages.heart-arc.arc-list{height:42vw}
+ .arc-list .arc-wheel a span{font-size:3.6vw}
+}
+@media(max-width:1000px){
+ .directory #messages.heart-arc.arc-list{--edge:3.4vw}
+ .arc-list .arc-buy{padding:14px 17px;gap:12px;font-size:13px}
+ .arc-list .arc-controls button{width:40px;height:40px}
+}
+@media(max-width:760px){
+ .directory #messages.heart-arc.arc-list{--edge:6vw;grid-template-columns:100%;grid-template-rows:auto auto clamp(170px,42vw,235px) auto;height:auto}
+ .arc-list .arc-photo{grid-area:1/1;aspect-ratio:1.12}
+ .arc-list .arc-heading{grid-area:2/1;padding-top:24px}
+ .arc-list .arc-wheel{grid-area:3/1}
+ .arc-list .arc-wheel a{top:calc(50% + var(--step,0)*29%)}
+ .arc-list .arc-wheel a span{font-size:clamp(28px,8.2vw,48px)}
+ .arc-list .arc-copy{grid-area:4/1;gap:14px 6px;padding-bottom:32px}
+ .arc-list .arc-info{padding-top:16px}
+ .arc-list .arc-controls{gap:5px}
+}
+@media(max-width:355px){.arc-list .arc-buy{font-size:12px;padding:13px 10px;gap:5px}}
+@media(prefers-reduced-motion:reduce){.arc-list .arc-wheel a,.arc-list .arc-wheel a span{transition:none}}

@@ -1,0 +1,57 @@
+body .directory #bakery{padding:clamp(48px,6vw,110px) 6vw;text-align:center}
+.bake-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.5rem 2vw;margin:3rem auto 0;max-width:1430px;text-align:left}
+.bake-grid a{display:block;color:#601a2c}
+.bake-grid figure{margin:0;overflow:hidden;border-radius:50% 50% 12px 12px;background:#f4e6d8}
+.bake-grid img{display:block;width:100%;height:auto;transition:transform .45s}
+.bake-grid a:hover img{transform:scale(1.045)}
+.directory .bake-grid h3{display:flex;justify-content:space-between;align-items:center;margin:20px 0 6px;font:500 clamp(23px,2.25vw,39px)/1.12 var(--display);letter-spacing:-.035em}
+.bake-grid span{font:20px Arial}
+.directory .bake-grid p{font:14px/1.6 Arial;color:#795554;margin:0}
+.directory #messages.heart-feature{display:grid;align-items:center;grid-template-columns:1fr 1.15fr;padding:0;text-align:left;overflow:hidden}
+.heart-feature img{width:100%;display:block}
+.heart-feature>div{padding:6vw}
+.directory #messages.heart-feature h2{margin:20px 0;text-align:left}
+.directory #messages.heart-feature h2:before,.directory #messages.heart-feature h2:after{display:none}
+.heart-feature small{font:12px Arial;letter-spacing:.22em;text-transform:uppercase}
+.directory :is(.heart-feature,.note-intro) p{font:400 clamp(21px,1.85vw,32px)/1.4 var(--display);max-width:31em;color:inherit}
+.directory :is(.heart-feature,.note-intro) a{display:inline-block;border-bottom:1px solid;padding:8px 0;margin-top:20px;color:inherit;font:15px Arial}
+.directory .note-intro p{margin:20px auto}
+.silk{overflow:hidden;padding:3vw 0 4vw;display:grid;direction:ltr}
+.silk>div{grid-area:1/1;transform:rotate(3deg);background:#f2c8b6;margin-inline:-3vw;width:106vw;overflow:hidden}
+.silk>div+div{transform:rotate(-3deg);background:#61182d;color:#fff3e9}
+.silk>div>div{display:flex;width:max-content;white-space:nowrap;padding:12px 0;font:italic clamp(21px,2.25vw,38px) var(--display);animation:bakery-scroll 50s linear infinite}
+.silk>div+div>div{animation-direction:reverse}
+@keyframes bakery-scroll{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.silk>div>div{animation:none}.bake-grid a:hover img{transform:none}}
+.menu-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:0 auto 32px;padding:0 10px}
+.menu-links a,#refine .product-spec-group label{display:inline-flex;align-items:center;justify-content:center;border-radius:28px;border:1px solid #66233838;color:#65243a;padding:10px 16px;font:14px/1.25 Arial;cursor:pointer;margin:0}
+.menu-links a:hover,#refine .product-spec-group label:hover{background:#fae2d8}
+.menu-links a[aria-current],#refine .product-spec-group input:checked+label{background:#681b31;color:#fff8f2}
+#refine .product-spec-group{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 22px;padding:0}
+#refine .product-spec-group li{display:block;margin:0;padding:0;position:relative;list-style:none}
+#refine .product-spec-group .name{width:100%;margin-bottom:6px;font:500 22px var(--display)}
+#refine .product-spec-group input{position:absolute;opacity:0;width:1px;height:1px}
+#refine .product-spec-group input:focus-visible+label{outline:2px solid;outline-offset:3px}
+#refine .filter-title,#refine .product-spec-group label:before,#refine .product-spec-group label:after{display:none}
+#refine .refine-actions{position:sticky;bottom:0;background:#fffaf5;padding:15px 0;z-index:2}
+body .product-details-page .personal-note{padding:22px;background:#fff6ee;border:1px solid #ecd6c9;border-radius:18px;text-align:start;margin:18px 0;clear:both}
+.personal-note h3{font:500 27px var(--display);color:#61182d}
+body .personal-note dl{display:block;margin:0}
+body .personal-note dt,body .personal-note dd{float:none;width:100%;padding:0;margin:0;text-align:start}
+body .personal-note dt label{font:14px Arial;display:block;margin:18px 0 8px}
+body .personal-note dd :is(input,textarea){width:100%!important;max-width:none!important;background:white;padding:13px;border-radius:10px;border:1px solid #dec1b4;font:16px/1.4 Arial}
+body .personal-note textarea{height:88px;resize:vertical}
+.personal-note small{display:block;text-align:end;color:#79495a;margin-top:5px}
+body .u-header .u-logout{position:static!important;clip-path:none;width:auto;height:auto;overflow:visible}
+body .u-header .u-logout a{font:13px Arial;white-space:nowrap;background:none;width:auto;text-indent:0}
+@media(max-width:850px){
+.bake-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 16px}
+.directory #messages.heart-feature{grid-template-columns:1fr}
+.heart-feature>div{padding:40px 7vw}
+.menu-links{justify-content:start;flex-wrap:nowrap;overflow:auto;padding:5px 12px}
+.menu-links a{white-space:nowrap;font-size:13px}
+.directory .bake-grid h3{font-size:22px}
+.bake-grid span{display:none}
+.directory .bake-grid p{font-size:13px}
+.silk{padding:6vw 0}
+}

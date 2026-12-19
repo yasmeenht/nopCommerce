@@ -1,0 +1,93 @@
+@model CategoryModel
+@inject Nop.Core.IWorkContext shopContext
+
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Common
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Helpers
+
+@inject IWebHelper webHelper
+@inject SeoSettings seoSettings
+@inject CommonSettings commonSettings
+
+@{
+    Layout = "_ColumnsOne";
+
+    //title
+    NopHtml.AddTitleParts(!string.IsNullOrEmpty(Model.MetaTitle) ? Model.MetaTitle : Model.Name);
+    //meta
+    NopHtml.AddMetaDescriptionParts(Model.MetaDescription);
+    NopHtml.AddMetaKeywordParts(Model.MetaKeywords);
+    //page class
+    NopHtml.AppendPageCssClassParts("html-category-page");
+
+    if (seoSettings.CanonicalUrlsEnabled)
+    {
+        var categoryUrl = (await NopUrl.RouteGenericUrlAsync<Category>(new { SeName = Model.SeName }, webHelper.GetCurrentRequestProtocol())).ToLowerInvariant();
+        NopHtml.AddCanonicalUrlParts(categoryUrl, seoSettings.QueryStringInCanonicalUrlsEnabled);
+    }
+
+    var breadcrumbDelimiter = commonSettings.BreadcrumbDelimiter;
+    NopHtml.AddJsonLdParts(Model.JsonLd);
+}
+<div class="center-2 collection-column">
+<div class="page category-page">
+    @{ var arabic = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar"; }
+    <div class="shop-heading" dir="ltr">
+        @if (Model.SeName == "shop") { <span class="shop-back"></span> } else { <a href="~/shop" class="shop-back"><span aria-hidden="true">←</span> Shop all</a> }
+        <h1 dir="auto">@Model.Name</h1>
+        <button class="open-refine" type="button" aria-haspopup="dialog" aria-controls="refine">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5m4 0h9M3 17h10m4 0h4"/><circle cx="10" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+            @(arabic ? "تصفية وترتيب" : "Filter & sort")
+        </button>
+    </div>
+    <nav class="menu-links" aria-label="Bakery collections">
+        @foreach (var (slug,label) in new[] { ("shop","All"), ("cakes","Cakes"), ("signature-hearts","♡ Signature Hearts"), ("croissants","Pastries"), ("tarts","Tarts & Pies"), ("cookies","Cookies & Brownies"), ("desserts","Desserts"), ("gift-boxes","Gift Boxes") })
+        {
+            <a href="@Url.Content("~/" + slug)" aria-current="@(Model.SeName == slug ? "page" : null)">@label</a>
+        }
+    </nav>
+    <div class="page-body">
+        <dialog id="refine" aria-labelledby="refine-title">
+            <div class="refine-body">
+                <div class="refine-title"><h2 id="refine-title">@(arabic ? "تصفية وترتيب" : "Filter & sort")</h2>
+                    <button type="button" data-dismiss aria-label="@(arabic ? "إغلاق" : "Close")">×</button>
+                </div>
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsBeforeFilters, additionalData = Model })
+                @{ var filters = Model.CatalogProductsModel; var range = filters.PriceRangeFilter; }
+                @if (filters.SpecificationFilter.Enabled) { @await Html.PartialAsync("_FilterSpecsBox", filters.SpecificationFilter) }
+                @if (range.Enabled)
+                {
+                    var low = range.AvailablePriceRange.From.GetValueOrDefault();
+                    var high = range.AvailablePriceRange.To.GetValueOrDefault();
+                    var maximum = range.SelectedPriceRange.To < high ? range.SelectedPriceRange.To : null;
+                    <fieldset class="price-fields">
+                        <legend>@T("Filtering.PriceRangeFilter") · @((await shopContext.GetWorkingCurrencyAsync()).CurrencyCode)</legend>
+                        <label>@(arabic ? "من" : "Minimum")
+                            <input id="range-low" type="number" min="@low.ToString(CultureInfo.InvariantCulture)" max="@high.ToString(CultureInfo.InvariantCulture)" step="any" placeholder="@low.ToString("0.###", CultureInfo.InvariantCulture)" value="@(range.SelectedPriceRange.From > low ? range.SelectedPriceRange.From?.ToString("0.###", CultureInfo.InvariantCulture) : null)" />
+                        </label>
+                        <label>@(arabic ? "إلى" : "Maximum")
+                            <input id="range-high" type="number" min="@low.ToString(CultureInfo.InvariantCulture)" max="@high.ToString(CultureInfo.InvariantCulture)" step="any" placeholder="@(arabic ? "أي سعر" : "Any price")" value="@(maximum?.ToString("0.###", CultureInfo.InvariantCulture))" />
+                        </label>
+                    </fieldset>
+                }
+                
+                @if (filters.ManufacturerFilter.Enabled) { @await Html.PartialAsync("_FilterManufacturerBox", filters.ManufacturerFilter) }
+                @await Html.PartialAsync("_CatalogSelectors", Model.CatalogProductsModel)
+                <div class="refine-actions">
+                    <a href="@Context.Request.Path">@(arabic ? "إعادة ضبط" : "Reset")</a>
+                    <button class="button-1" data-show-results type="button">@(arabic ? "عرض المنتجات" : "View products")</button>
+                </div>
+            </div>
+        </dialog>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsBeforeProductList, additionalData = Model })
+        @{
+            var catalogProductsViewData = new ViewDataDictionary(ViewData);
+            catalogProductsViewData["fetchUrl"] = Html.Raw(Url.RouteUrl(NopRouteNames.Ajax.GET_CATEGORY_PRODUCTS, new { categoryId = Model.Id }));
+        }
+        @await Html.PartialAsync("_CatalogProducts", Model.CatalogProductsModel, catalogProductsViewData)
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.CategoryDetailsBottom, additionalData = Model })
+    </div>
+</div>
+</div>
+

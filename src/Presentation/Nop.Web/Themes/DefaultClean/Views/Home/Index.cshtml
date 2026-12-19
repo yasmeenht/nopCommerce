@@ -1,0 +1,159 @@
+@using Nop.Services.Localization
+@using Nop.Core
+@inject Nop.Web.Factories.ICommonModelFactory commonFactory
+@inject ILocalizationService localizationService
+@inject IStoreContext storeContext
+
+@{
+    Layout = "_ColumnsOne";
+    ViewData["StoryHeader"] = true;
+    var links = await commonFactory.PrepareHeaderLinksModelAsync();
+
+    var homepageTitle = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageTitle);
+
+    //title
+    if (!string.IsNullOrEmpty(homepageTitle))
+    {
+        NopHtml.AddTitleParts(homepageTitle);
+    }
+
+    var homepageDescription = await localizationService.GetLocalizedAsync(await storeContext.GetCurrentStoreAsync(), s => s.HomepageDescription);
+
+    //meta
+    if (!string.IsNullOrEmpty(homepageDescription))
+    {
+        NopHtml.AddMetaDescriptionParts(homepageDescription);
+    }
+
+    //page class
+    NopHtml.AppendPageCssClassParts("html-home-page");
+
+    var bakery = new[] {
+        ("cakes", "Cakes", 1, "Gâteaux, tres leches & celebration cakes"),
+        ("croissants", "Croissants & Pastries", 16, "Butter crescents, Danishes & buns"),
+        ("tarts", "Tarts & Pies", 24, "Fresh fruit, curds & golden crusts"),
+        ("cookies", "Cookies & Brownies", 32, "Soft centres & crisp edges"),
+        ("desserts", "Desserts", 44, "Éclairs, macarons & tiramisu"),
+        ("gift-boxes", "Gift Boxes", 48, "Little assortments to share")
+    };
+}
+<link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/story/hero.css" asp-append-version="true" />
+<section class="cake-story" data-frames="@Url.Content("~/Themes/DefaultClean/Content/unsaid/story/frames/")" dir="ltr" lang="en" aria-label="The making of a heart cake">
+    <div class="story-stage">
+        <header class="story-nav">
+            <a class="story-brand" href="~/">Unsaid<small>Pâtisserie</small></a>
+            <nav aria-label="Main">
+                <a href="~/shop">Explore the bakery</a>
+            </nav>
+            <div class="story-tools">
+                <a href="~/customer/info">Account</a> @if (links.IsAuthenticated) { <a href="~/logout">Log out</a> }
+                @if (links.WishlistEnabled) { <a href="~/wishlist">Wishlist</a> }
+                @if (links.ShoppingCartEnabled) { <a class="story-cart" href="~/cart">Cart (@links.ShoppingCartItems)</a> }
+            </div>
+            <details class="story-menu">
+                <summary>Menu</summary>
+                <div>
+                    <a href="~/shop">Explore the bakery</a>
+                    <a href="~/customer/info">Account</a> @if (links.IsAuthenticated) { <a href="~/logout">Log out</a> }
+                    @if (links.WishlistEnabled) { <a href="~/wishlist">Wishlist</a> }
+                </div>
+            </details>
+        </header>
+        <canvas width="1536" height="960" aria-label="A heart cake piped from the first pour to the words I miss you"></canvas>
+        <div class="story-copy">
+            <p class="chapter-number">Chapter I</p>
+            <h1>Custom<br><em>heart cakes.</em></h1>
+            <p class="story-line">Choose a cake and add your own message.</p>
+            <a class="story-shop" href="#bakery">Explore the bakery <span aria-hidden="true">↓</span></a>
+        </div>
+        <span class="story-hint">Scroll to see how it’s made ↓</span>
+
+    </div>
+</section>
+<script defer asp-exclude-from-bundle="true" src="~/Themes/DefaultClean/Content/unsaid/story/hero.js" asp-append-version="true"></script>
+<div class="directory" dir="ltr" lang="en">
+
+    <div class="silk" aria-hidden="true">
+        @foreach (var line in new[] { "For the words we leave unsaid", "Say it with cake" })
+        {
+            <div><div>@for (var i = 0; i < 16; i++) { <span>@line　♡　</span> }</div></div>
+        }
+    </div>
+    <section id="bakery" aria-labelledby="bakery-heading">
+        <h2 id="bakery-heading">Explore the <em>bakery</em></h2>
+        <div class="fan" role="region" aria-label="Bakery categories" aria-roledescription="carousel">
+            <div class="fan-deck">
+                @foreach (var (slug, title, photo, detail) in bakery)
+                {
+                    var src = Url.Content($"~/Themes/DefaultClean/Content/unsaid/story/{slug}");
+                    <a href="@Url.Content("~/" + slug)" data-title="@title" data-detail="@detail" aria-label="@title">
+                        <img src="@(src)-800.webp" srcset="@(src)-800.webp 800w, @(src)-1600.webp 1600w, @(src)-3840.webp 3840w" sizes="(max-width:640px) 55vw, 17vw" alt="@title" loading="lazy" draggable="false">
+                    </a>
+                }
+            </div>
+            <div class="fan-caption">
+                <button type="button" aria-label="Previous category">←</button>
+                <div><a href="~/cakes">Cakes</a><p></p></div>
+                <button type="button" aria-label="Next category">→</button>
+            </div>
+            <div class="fan-pages"><button type="button" aria-label="Pause rotation">Ⅱ</button></div>
+        </div>
+    </section>
+@inject Nop.Services.Catalog.IProductService heartProducts
+@inject Nop.Web.Factories.IProductModelFactory heartModels
+@{
+    var feelings = new Dictionary<string,string> {
+        ["the-first-i-love-you"]="I love you", ["forgive-me-heart"]="I’m sorry",
+        ["the-distance-heart"]="I miss you", ["thank-you-heart"]="Thank you",
+        ["happy-birthday-heart"]="Happy birthday", ["so-proud-of-you"]="So proud of you",
+        ["thinking-of-you"]="Thinking of you", ["just-because"]="Just because"
+    };
+    var collection = await heartProducts.SearchProductsAsync(categoryIds: new List<int> { 22 }, storeId: (await storeContext.GetCurrentStoreAsync()).Id, visibleIndividuallyOnly: true);
+    var models = await heartModels.PrepareProductOverviewModelsAsync(collection,productThumbPictureSize:320);
+    var hearts = feelings.Keys.Select(slug => models.FirstOrDefault(p => p.SeName == slug && p.PictureModels.Any())).Where(p => p != null).ToList();
+}
+@if (hearts.Count > 0)
+{
+    <link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/story/arc.css" asp-append-version="true" />
+    <link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/story/arc-list.css" asp-append-version="true" />
+    <section id="messages" class="heart-arc arc-list" aria-roledescription="carousel" aria-label="Signature Hearts">
+        <div class="arc-heading">
+            <a class="arc-all" href="~/signature-hearts">Signature Hearts ↗</a>
+            <span class="arc-count"></span>
+        </div>
+        <div class="arc-wheel">
+            @for (int i=0; i<hearts.Count; i++)
+            {
+                var cake=hearts[i];
+                var full=Url.Content("~/Themes/DefaultClean/Content/unsaid/story/signatures/" + cake.SeName);
+                <a href="@Url.Content("~/" + cake.SeName)" data-feeling="@feelings[cake.SeName]" data-cake="@cake.Name" data-price="@cake.ProductPrice.Price" data-photo="@full">
+                    <small>@((i + 1).ToString("00"))</small><span>@feelings[cake.SeName]</span>
+                </a>
+            }
+        </div>
+        <div class="arc-copy">
+            <div class="arc-info" aria-live="polite" aria-atomic="true">
+
+                <p>@hearts[0].Name</p>
+            </div>
+            <a class="arc-buy" href="@Url.Content("~/" + hearts[0].SeName)">Personalize this cake <span aria-hidden="true">↗</span></a>
+            @if(hearts.Count>1)
+            {
+                <div class="arc-controls">
+                    <button type="button" aria-label="Previous heart">↑</button>
+                    <button type="button" aria-label="Next heart">↓</button>
+                </div>
+            }
+        </div>
+        <a class="arc-photo" href="@Url.Content("~/" + hearts[0].SeName)"><img loading="lazy" sizes="(max-width: 760px) 100vw, 50vw" src="@Url.Content("~/Themes/DefaultClean/Content/unsaid/story/signatures/" + hearts[0].SeName + "-1280.webp")" alt="@hearts[0].Name"></a>
+    </section>
+    <script defer asp-exclude-from-bundle="true" src="~/Themes/DefaultClean/Content/unsaid/story/arc.js" asp-append-version="true"></script>
+}
+
+    <section class="note-intro">
+        <h2>In your <em>words</em></h2>
+        <p>Include a gift note with any treat. On selected cakes, we can also pipe up to 24 characters in icing.</p>
+        <a href="~/cakes">Find a cake →</a>
+    </section>
+</div>
+

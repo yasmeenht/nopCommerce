@@ -1,0 +1,34 @@
+@model HeaderLinksModel
+@using Nop.Services.Helpers
+@using Nop.Core.Domain.Customers
+@using Microsoft.Extensions.Primitives
+@inject IWebHelper webHelper
+<div class="header-links">
+    <ul>
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderLinksBefore, additionalData = Model })
+        @if (Model.IsAuthenticated)
+        {
+            <li><a href="@Url.RouteUrl(NopRouteNames.General.CUSTOMER_INFO)" class="ico-account u-icon" title="@T("Account.MyAccount")"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="u-label">@T("Account.MyAccount")</span></a></li>
+            <li><a href="@Url.RouteUrl(NopRouteNames.Standard.LOGOUT)" class="ico-logout u-icon" title="@T("Account.Logout")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg><span class="u-label">@T("Account.Logout")</span></a></li>
+        }
+        else
+        {
+            var returnUrl = Context.Request.Query.TryGetValue("returnUrl", out var url) && !StringValues.IsNullOrEmpty(url) ? url.ToString() : webHelper.GetRawUrl(Context.Request);
+            <li><a href="@Url.RouteUrl(NopRouteNames.General.LOGIN, new { returnUrl })" class="ico-login u-icon" title="@T("Account.Login")"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span class="u-label">@T("Account.Login")</span></a></li>
+        }
+        @if (Model.WishlistEnabled)
+        {
+            <li><a href="@Url.RouteUrl(NopRouteNames.General.WISHLIST)" class="ico-wishlist u-icon" title="@T("Wishlist")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.5-4.6-9-9.5C1.9 6.9 4.2 4 7.3 4c2 0 3.6 1.1 4.7 2.8C13.1 5.1 14.7 4 16.7 4c3.1 0 5.4 2.9 4.3 6.5C19.5 15.4 12 20 12 20z"/></svg><span class="u-label wishlist-label">@T("Wishlist")</span><span class="wishlist-qty u-badge" data-count="@Model.WishlistItems">@T("Wishlist.HeaderQuantity", Model.WishlistItems)</span></a></li>
+        }
+        @if (Model.ShoppingCartEnabled)
+        {
+            <li id="topcartlink"><a href="@Url.RouteUrl(NopRouteNames.General.CART)" class="ico-cart u-icon" title="@T("ShoppingCart")"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="u-label cart-label">@T("ShoppingCart")</span><span class="cart-qty u-badge" data-count="@Model.ShoppingCartItems">@T("ShoppingCart.HeaderQuantity", Model.ShoppingCartItems)</span></a></li>
+        }
+        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderLinksAfter, additionalData = Model })
+    </ul>
+</div>
+<script asp-location="Footer">
+    document.querySelectorAll('.u-badge').forEach(function (b) {
+        new MutationObserver(function () { b.dataset.count = (b.textContent.match(/\d+/) || ['0'])[0]; }).observe(b, { childList: true, characterData: true, subtree: true });
+    });
+</script>

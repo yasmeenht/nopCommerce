@@ -1,0 +1,26 @@
+@model FooterModel
+@using Nop.Core
+<footer class="footer u-footer">
+    <div class="u-footer-top">
+        <div class="u-footer-intro">
+            <p class="u-footer-tagline">@T("Unsaid.Footer.Tagline")</p>
+            <p>@T("Unsaid.Footer.Blurb")</p>
+            <div class="social">@await Component.InvokeAsync(typeof(SocialButtonsViewComponent))</div>
+        </div>
+        <section class="footer-upper">
+            @await Component.InvokeAsync(typeof(FooterMenuViewComponent))
+        </section>
+        <div class="u-footer-news">
+            @await Component.InvokeAsync(typeof(NewsLetterBoxViewComponent))
+        </div>
+    </div>
+    <p class="u-wordmark" dir="ltr" aria-hidden="true">Unsaid</p>
+    <section class="footer-lower">
+        <span class="footer-disclaimer">@T("Content.CopyrightNotice", DateTime.Now.Year, Model.StoreName)</span>
+        @if (!Model.HidePoweredByNopCommerce)
+        {
+            <span class="footer-powered-by">Powered by <a href="https://www.nopcommerce.com/" target="_blank" rel="nofollow">nopCommerce</a></span>
+        }
+    </section>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.Footer, additionalData = Model })
+</footer>

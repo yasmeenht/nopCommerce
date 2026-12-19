@@ -1,0 +1,34 @@
+@using Nop.Core.Domain.Catalog
+@using Nop.Services.Themes
+
+@inject CatalogSettings catalogSettings
+@inject IThemeContext themeContext
+
+@{
+    Layout ="";
+    var themeName = await themeContext.GetWorkingThemeNameAsync();
+    var supportRtl = await Html.ShouldUseRtlThemeAsync();
+
+    //add main CSS file
+    NopHtml.AppendCssFileParts($"~/Themes/{themeName}/Content/css/styles{(supportRtl ? ".rtl" : "")}.css");
+    
+    //add swiper css file
+    if (catalogSettings.DisplayAllPicturesOnCatalogPages)
+    {
+        NopHtml.AppendCssFileParts("~/lib_npm/swiper/swiper-bundle.min.css");
+    }
+
+    //add jQuery UI css file
+    NopHtml.AppendCssFileParts("~/lib_npm/jquery-ui-dist/jquery-ui.min.css");
+}<link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/store.css" asp-append-version="true" />
+<link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/shop.css" asp-append-version="true" />
+<link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/redesign.css" asp-append-version="true" />
+<script defer asp-exclude-from-bundle="true" src="~/Themes/DefaultClean/Content/unsaid/shop.js" asp-append-version="true"></script>
+
+<link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/menu.css" asp-append-version="true" />
+<link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/shop2.css" asp-append-version="true" />
+<script defer asp-exclude-from-bundle="true" src="~/Themes/DefaultClean/Content/unsaid/cards.js" asp-append-version="true"></script>
+
+<link rel="stylesheet" asp-exclude-from-bundle="true" href="~/Themes/DefaultClean/Content/unsaid/concierge.css" asp-append-version="true" />
+<script defer asp-exclude-from-bundle="true" src="~/Themes/DefaultClean/Content/unsaid/concierge.js" asp-append-version="true"></script>
+

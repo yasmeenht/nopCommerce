@@ -1,0 +1,7 @@
+@model CheckoutBillingAddressModel
+@{
+    // Delivery and pickup always have a dedicated step.
+    Model.ShipToSameAddressAllowed = false;
+    Model.ShipToSameAddress = false;
+}
+@await Html.PartialAsync("~/Views/Checkout/OpcBillingAddress.cshtml", Model)

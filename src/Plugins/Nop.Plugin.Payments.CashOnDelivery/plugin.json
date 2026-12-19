@@ -1,0 +1,11 @@
+{
+  "Group": "Payment methods",
+  "FriendlyName": "Cash on delivery",
+  "SystemName": "Payments.CashOnDelivery",
+  "Version": "1.00",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "Store",
+  "DisplayOrder": 2,
+  "FileName": "Nop.Plugin.Payments.CashOnDelivery.dll",
+  "Description": "Customer pays in cash when the order is delivered"
+}

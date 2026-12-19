@@ -1,0 +1,48 @@
+@{
+    var feelings = new[] {
+        ("i-miss-you", "I Miss You", "Save me a slice. I wish I could be there for the first bite.", "hearts/141.png"),
+        ("im-sorry", "I'm Sorry", "I’ve been trying to find the right words. Let me start with these two.", "hearts/156.png"),
+        ("i-love-you", "I Love You", "For the first time you say it, or the thousandth.", "hearts/171.png"),
+        ("thank-you", "Thank You", "For the late nights, the long calls, and all the little things you did.", "hearts/186.png")
+    };
+    var current = Array.FindIndex(feelings, f => Context.Request.Path.Value?.EndsWith("/" + f.Item1, StringComparison.OrdinalIgnoreCase) == true);
+}
+<section class="feelings" lang="en" dir="ltr" aria-label="Explore collections">
+    <div class="silk" aria-hidden="true">
+        @foreach (var message in new[] { "For the words we leave unsaid", "Say it with cake" })
+        {
+            <div><div>@for (var i = 0; i < 16; i++) { <span>@message　♡　</span> }</div></div>
+        }
+    </div>
+    <div class="letters">
+        <div class="letter-stage">
+            <div class="letter-nav">
+                <span>More to say</span>
+                <a href="#store-end">Skip to footer ↓</a>
+            </div>
+            <div class="letter-rail" tabindex="0" aria-label="Browse four collections">
+                @for (var i = 0; i < feelings.Length; i++)
+                {
+                    var n = (current + 1 + i) % feelings.Length;
+                    var (slug, title, note, picture) = feelings[n];
+                    <article class="letter">
+                        <img loading="lazy" src="@Url.Content("~/Themes/DefaultClean/Content/unsaid/" + picture)" alt="">
+                        <div>
+                            <small>Collection　0@(n + 1)</small>
+                            <h2>@title</h2>
+                            <p>@note</p>
+                            <a href="@Url.Content("~/" + slug)">Explore collection ↗</a>
+                        </div>
+                    </article>
+                }
+            </div>
+            <div class="letter-actions" hidden>
+                <button type="button" aria-label="Previous collection">←</button>
+                <output aria-live="polite">1 / 4</output>
+                <button type="button" aria-label="Next collection">→</button>
+            </div>
+        </div>
+    </div>
+</section>
+<script src="~/Themes/DefaultClean/Content/unsaid/letters.js" asp-append-version="true" defer></script>
+

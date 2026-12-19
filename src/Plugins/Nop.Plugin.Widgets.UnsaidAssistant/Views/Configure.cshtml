@@ -1,0 +1,37 @@
+@model ConfigurationModel
+@{
+    Layout = "_ConfigurePlugin";
+}
+<form asp-controller="UnsaidAssistantAdmin" asp-action="Configure" method="post">
+    <section class="content">
+        <div class="container-fluid">
+            <div class="card card-default">
+                <div class="card-body">
+                    <p>The assistant answers shoppers in English, Arabic, Jordanian dialect and Arabizi from this store's live products, categories, delivery, payment methods, offers and the shopper's own orders.
+                       It tries the primary Groq model, then the fallback model, then built-in offline answers.</p>
+                    @if (Model.ApiKeyFound)
+                    {
+                        <div class="alert alert-success">Groq API key: <strong>found</strong> in the server environment variable <code>@Model.ApiKeyVariable</code>.</div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">Groq API key: <strong>not found</strong>. Set the Windows environment variable <code>@Model.ApiKeyVariable</code> (see the plugin README). Until then the assistant uses offline answers.</div>
+                    }
+                    <div class="form-group row"><div class="col-md-3"><nop-label asp-for="Enabled" /></div><div class="col-md-9"><nop-editor asp-for="Enabled" /></div></div>
+                    <div class="form-group row"><div class="col-md-3"><nop-label asp-for="AssistantName" /></div><div class="col-md-9"><nop-editor asp-for="AssistantName" /></div></div>
+                    <div class="form-group row"><div class="col-md-3"><nop-label asp-for="AiEnabled" /></div><div class="col-md-9"><nop-editor asp-for="AiEnabled" /></div></div>
+                    <div class="form-group row"><div class="col-md-3"><nop-label asp-for="PrimaryModel" /></div><div class="col-md-9"><nop-editor asp-for="PrimaryModel" /></div></div>
+                    <div class="form-group row"><div class="col-md-3"><nop-label asp-for="FallbackModel" /></div><div class="col-md-9"><nop-editor asp-for="FallbackModel" /></div></div>
+                    <div class="form-group row"><div class="col-md-3"><nop-label asp-for="TimeoutSeconds" /></div><div class="col-md-9"><nop-editor asp-for="TimeoutSeconds" /></div></div>
+                    <div class="form-group row"><div class="col-md-3"><nop-label asp-for="MaxMessagesPerMinute" /></div><div class="col-md-9"><nop-editor asp-for="MaxMessagesPerMinute" /></div></div>
+                    <div class="form-group row"><div class="col-md-3"><nop-label asp-for="MaxMessagesPerDay" /></div><div class="col-md-9"><nop-editor asp-for="MaxMessagesPerDay" /></div></div>
+                    <div class="form-group row">
+                        <div class="col-md-9 offset-md-3">
+                            <input type="submit" name="save" class="btn btn-primary" value="@T("Admin.Common.Save")" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</form>

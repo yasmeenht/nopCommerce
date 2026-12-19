@@ -1,0 +1,11 @@
+{
+  "Group": "Payment methods",
+  "FriendlyName": "CliQ (JoPACC sandbox)",
+  "SystemName": "Payments.CliQ",
+  "Version": "1.00",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "Store",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Payments.CliQ.dll",
+  "Description": "Pay instantly with CliQ through the JoPACC sandbox (test mode, no real money)"
+}

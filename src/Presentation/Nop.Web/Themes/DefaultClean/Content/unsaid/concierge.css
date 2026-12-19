@@ -1,0 +1,20 @@
+#ua-log>.ua-cards,#ua-log>.ua-chips,#ua-log>.ua-row{flex-shrink:0}
+#ua-log .ua-cards{align-items:flex-start;gap:10px}
+#ua-log .ua-pick{scroll-snap-align:start;flex:0 0 min(176px,77%);min-width:0;background:#fff;border:1px solid var(--ln);border-radius:17px;overflow:hidden;text-align:start}
+#ua-log .ua-pick a.ua-card{border:0;border-radius:0;box-shadow:none;transform:none;scroll-snap-align:none}
+#ua-log .ua-pick .ua-cn{min-height:36px}
+#ua-log .ua-actions{display:flex;gap:6px;margin:0 9px}
+#ua-log .ua-pick button{cursor:pointer;border-radius:20px;font:600 12px var(--sans);min-height:37px;padding:0;border:0}
+#ua-log .ua-pick button:disabled{opacity:.6}
+#ua-log .ua-pick .ua-add{background:var(--w);color:white;flex:1}
+#ua-log .ua-pick .ua-save{background:#fae6dc;color:var(--w);width:37px;font:24px Georgia}
+#ua-log .ua-pick .ua-edit{width:100%;background:transparent;color:var(--w);font-weight:500}
+#ua-log .ua-fields{padding:0 10px}
+#ua-log .ua-fields label{display:block;font:12px var(--sans);margin-bottom:9px}
+#ua-log .ua-fields :is(input,textarea){display:block;width:100%;padding:6px;margin-top:4px;font:16px var(--sans);background:#fffaf6;border:1px solid var(--ln);border-radius:8px;height:35px;color:var(--ink)}
+#ua-log .ua-fields textarea{height:60px}
+#ua-log .ua-status:not(:empty){padding:9px;background:#f9ede3;color:var(--w);font:13px/1.45 var(--sans)}
+#ua-log .ua-status a{text-decoration:underline;color:inherit}
+#ua-log .ua-pick button:hover{filter:brightness(.93)}
+#ua-log .ua-pick button:focus-visible{outline:2px solid var(--w);outline-offset:-3px}
+#ua-log .ua-fields select{display:block;width:100%;height:38px;border:1px solid var(--ln);border-radius:8px;font:13px var(--sans);background:#fffaf6;color:var(--ink)}

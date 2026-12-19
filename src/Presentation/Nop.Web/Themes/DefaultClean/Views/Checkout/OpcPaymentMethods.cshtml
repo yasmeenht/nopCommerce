@@ -1,0 +1,19 @@
+@model CheckoutPaymentMethodModel
+@inject Nop.Core.IWorkContext checkoutUser
+@inject Nop.Core.IStoreContext checkoutStore
+@inject Nop.Services.Common.IGenericAttributeService checkoutAttributes
+@{
+    var pickup = await checkoutAttributes.GetAttributeAsync<Nop.Core.Domain.Shipping.PickupPoint>(
+        await checkoutUser.GetCurrentCustomerAsync(), Nop.Core.Domain.Customers.NopCustomerDefaults.SelectedPickupPointAttribute,
+        (await checkoutStore.GetCurrentStoreAsync()).Id) != null;
+}
+@{
+    foreach (var method in Model.PaymentMethods)
+    {
+        if (method.PaymentMethodSystemName == "Payments.CliQ")
+            method.Name = "CliQ";
+        if (pickup && method.PaymentMethodSystemName == "Payments.CashOnDelivery")
+            method.Name = "Cash on pickup";
+    }
+}
+@await Html.PartialAsync("~/Views/Checkout/OpcPaymentMethods.cshtml", Model)

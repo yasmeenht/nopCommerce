@@ -1,0 +1,35 @@
+.directory #messages.heart-arc{position:relative;overflow:hidden;display:grid;grid-template-columns:21% 38% 41%;align-items:stretch;background:#501225;color:#fff2e2;padding:0;text-align:left;min-height:clamp(520px,43vw,840px)}
+.directory #messages.heart-arc:before,.directory #messages.heart-arc h2:before,.directory #messages.heart-arc h2:after{display:none}
+.arc-wheel{position:relative;align-self:center;height:100%;touch-action:pan-x}
+.arc-wheel a{position:absolute;top:50%;right:0;width:76%;aspect-ratio:1.55;transform-origin:-182% 50%;border-radius:clamp(9px,1vw,20px);overflow:hidden;box-shadow:0 8px 22px #26031140;transition:transform .55s cubic-bezier(.2,.7,.25,1),opacity .38s;transform:translateY(-50%) rotate(var(--angle));opacity:var(--light,0)}
+.arc-wheel a[aria-current=true]{z-index:5}
+.arc-wheel a:hover,.arc-wheel a:focus-visible{opacity:1}
+.arc-wheel a:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.arc-wheel img,.arc-photo img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.arc-wheel a img{object-position:center 47%}
+.arc-photo{position:relative;overflow:hidden;touch-action:pan-y}
+.arc-photo img{position:absolute;inset:0}
+.arc-copy{align-self:center;padding:3vw 2vw 3vw 4vw;position:relative;z-index:2}
+.heart-arc .arc-all,.arc-info small{font:600 clamp(11px,.83vw,17px) Arial;letter-spacing:.19em;text-transform:uppercase;color:#f2c1ad}
+.arc-info{margin:clamp(28px,3vw,65px) 0}
+.arc-info small{font-weight:400;letter-spacing:.13em}
+.directory #messages.heart-arc h2{color:inherit;font:510 clamp(48px,5vw,112px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.045em;margin:15px 0 20px;text-wrap:balance}
+.heart-arc .arc-info p{font:400 clamp(15px,1.22vw,24px)/1.5 Arial;color:#ffe1d3;margin:0}
+.heart-arc .arc-buy{display:inline-flex;align-items:center;gap:20px;background:#fff1df;color:#60162b;border-radius:50px;padding:16px 23px;font:600 14px Arial}
+.arc-controls{display:flex;gap:12px;margin-top:clamp(25px,3vw,64px)}
+.arc-controls button{border:1px solid #ffead788;border-radius:50%;width:46px;height:46px;background:none;color:inherit;font:22px Arial;cursor:pointer}
+.arc-controls button:hover,.arc-controls button:focus-visible{background:#ffead7;color:#60162b}
+.arc-all:hover{text-decoration:underline}
+@media(max-width:900px){
+ .directory #messages.heart-arc{grid-template-columns:27% 73%;min-height:0}
+ .arc-photo{grid-area:1/1/2/3;aspect-ratio:1.14}
+ .arc-photo img{object-position:center 50%}
+ .arc-copy{padding:34px 5vw 34px 7vw}
+ .arc-wheel a{width:95%;aspect-ratio:1.2;transform-origin:-220% 50%}
+ .directory #messages.heart-arc h2{font-size:clamp(36px,8vw,60px);margin:10px 0}
+ .arc-info{margin:22px 0}
+ .heart-arc .arc-buy{padding:14px 16px;gap:10px;font-size:13px}
+ .arc-controls{margin-top:20px}
+}
+@media(prefers-reduced-motion:reduce){.arc-wheel a{transition:none}}
+

@@ -1,0 +1,75 @@
+@model ShoppingCartModel.DiscountBoxModel
+@using Nop.Core.Domain.Discounts
+@using Nop.Core.Domain.Orders
+@inject Nop.Services.Discounts.IDiscountService discountService
+@inject Nop.Services.Catalog.ICategoryService categoryService
+@inject Nop.Services.Orders.IShoppingCartService cartService
+@inject Nop.Core.IWorkContext workContext
+@inject Nop.Core.IStoreContext storeContext
+@if (Model.Display)
+{
+    <div class="coupon-box ticket" data-accepted="@(Model.IsApplied && Model.Messages.Count > 0 ? "yes" : "no")">
+        <h2 class="title">
+            @T("ShoppingCart.DiscountCouponCode")
+        </h2>
+        <div class="hint">
+            @T("ShoppingCart.DiscountCouponCode.Tooltip")
+        </div>
+        <div class="coupon-code">
+            <input name="discountcouponcode" id="discountcouponcode" type="text" class="discount-coupon-code" aria-label="@T("ShoppingCart.DiscountCouponCode.Label")" />
+
+            <button type="submit" name="applydiscountcouponcode" id="applydiscountcouponcode" class="button-2 apply-discount-coupon-code-button">@T("ShoppingCart.DiscountCouponCode.Button")</button>
+        </div>
+        @foreach (var message in Model.Messages)
+        {
+            <div class="@(Model.IsApplied ? "message-success" : "message-failure")">
+                @message
+            </div>
+        }
+        @foreach (var discount in Model.AppliedDiscountsWithCodes)
+        {
+            <div class="current-code">
+                <span class="applied-discount-code">@string.Format(T("ShoppingCart.DiscountCouponCode.CurrentCode").Text, discount.CouponCode)</span>
+                @*empty value (little hack for FormValueExistsAttribute)*@
+                <button type="submit" name="removediscount-@discount.Id" class="remove-discount-button" aria-label="@(CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "ar" ? "إزالة الخصم" : "Remove discount")"></button>
+            </div>
+            {
+                var d = await discountService.GetDiscountByIdAsync(discount.Id);
+                if (d != null)
+                {
+                    var off = d.UsePercentage ? $"{d.DiscountPercentage:0.##}%" : $"JOD {d.DiscountAmount:0.00}";
+                    string note = null; var ok = true;
+                    if (d.DiscountType == DiscountType.AssignedToCategories)
+                    {
+                        var customer = await workContext.GetCurrentCustomerAsync();
+                        var catIds = await categoryService.GetAppliedCategoryIdsAsync(d, customer);
+                        var cart = await cartService.GetShoppingCartAsync(customer, ShoppingCartType.ShoppingCart, (await storeContext.GetCurrentStoreAsync()).Id);
+                        var hit = false;
+                        foreach (var item in cart)
+                            if ((await categoryService.GetProductCategoriesByProductIdAsync(item.ProductId)).Any(pc => catIds.Contains(pc.CategoryId))) { hit = true; break; }
+                        var names = new List<string>();
+                        foreach (var cid in catIds.Take(3)) { var c = await categoryService.GetCategoryByIdAsync(cid); if (c != null) names.Add(c.Name); }
+                        ok = hit;
+                        note = hit ? $"{off} off each item from {string.Join(", ", names)}. You can see it on those items in your bag."
+                                   : $"This code takes {off} off items from {string.Join(", ", names)} only. Nothing in your bag qualifies yet, so no discount is applied.";
+                    }
+                    else if (d.DiscountType == DiscountType.AssignedToOrderSubTotal || d.DiscountType == DiscountType.AssignedToOrderTotal)
+                        note = $"{off} off your order. It is shown in the order summary.";
+                    else if (d.DiscountType == DiscountType.AssignedToShipping)
+                        note = $"{off} off delivery. It is applied when you choose a delivery method at checkout.";
+                    if (note != null) { <p class="u-coupon-note @(ok ? "is-ok" : "is-warn")">@note</p> }
+                }
+            }
+        }
+    </div>
+    <script asp-location="Footer">
+        $(function() {
+            $('#discountcouponcode').on('keydown', function (event) {
+                if (event.keyCode == 13) {
+                    $('#applydiscountcouponcode').trigger("click");
+                    return false;
+                }
+            });
+        });
+    </script>
+}

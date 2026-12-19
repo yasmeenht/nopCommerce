@@ -1,0 +1,11 @@
+{
+  "Group": "Widgets",
+  "FriendlyName": "UNSAID AI shopping assistant",
+  "SystemName": "Widgets.UnsaidAssistant",
+  "Version": "1.1.0",
+  "SupportedVersions": [ "5.00" ],
+  "Author": "UNSAID student project",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Widgets.UnsaidAssistant.dll",
+  "Description": "Bilingual (Arabic/English) customer support chatbot that answers from the store's own catalog, shipping, payment, discount and order data. Uses free Groq AI models (with automatic fallback) and built-in offline answers."
+}

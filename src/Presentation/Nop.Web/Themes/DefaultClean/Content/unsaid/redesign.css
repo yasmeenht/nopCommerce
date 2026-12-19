@@ -348,3 +348,37 @@ html body .u-header .search-box{justify-self:stretch}
 @media(min-width:761px){html body .u-header .search-box{justify-self:end}}
 html body .u-header .search-box button.search-box-button{min-height:34px;height:34px;box-shadow:none}
 @media(max-width:760px){.u-contact-intro{text-align:start}}
+
+/* ---- Login / checkout-as-guest page ---- */
+body .login-page .page-title h1{margin-bottom:6px}
+body .login-page .customer-blocks{max-width:1040px;margin:0 auto;gap:32px}
+body .login-page :is(.new-wrapper,.returning-wrapper form){border-radius:var(--u-radius);padding:38px clamp(22px,4vw,44px)!important;height:100%;box-sizing:border-box}
+body .login-page .new-wrapper{background:var(--u-wine)!important;color:#fbe9dc;box-shadow:var(--u-shadow)}
+body .login-page .new-wrapper .title{color:#fbe9dc!important;margin-bottom:18px}
+body .login-page .new-wrapper .text{background:none!important;padding:0!important;box-shadow:none!important;display:block;flex:1;font:400 17px/1.6 Arial,sans-serif}
+body .login-page .new-wrapper :is(.topic-block,.topic-block-body,p,li,strong){color:#fbe9dc!important;background:none!important;border:0!important;padding:0;margin:0;box-shadow:none!important}
+body .login-page .new-wrapper .topic-block-body strong{display:block;font:500 24px/1.3 var(--u-serif);margin-bottom:6px}
+body .login-page .new-wrapper .topic-block-body p{opacity:.9;margin-bottom:18px}
+body .login-page .new-wrapper ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+body .login-page .new-wrapper li{position:relative;padding-inline-start:30px!important}
+body .login-page .new-wrapper li::before{content:"✓";position:absolute;inset-inline-start:0;top:0;width:20px;height:20px;border-radius:50%;background:#fbe9dc;color:var(--u-wine);font-size:12px;line-height:20px;text-align:center}
+body .login-page .new-wrapper .buttons{display:flex;flex-wrap:wrap;gap:12px;padding-top:28px!important}
+body .login-page .new-wrapper .buttons .button-1{flex:1 1 180px;margin:0;background:#fbe9dc!important;color:var(--u-wine)!important;border:1px solid #fbe9dc!important}
+body .login-page .new-wrapper .buttons .register-button{background:transparent!important;color:#fbe9dc!important}
+body .login-page .new-wrapper .buttons .button-1:hover{filter:brightness(1.06)}
+body .login-page .returning-wrapper form{background:var(--u-white)!important;border:1px solid var(--u-line);box-shadow:var(--u-shadow)}
+body .login-page .returning-wrapper .form-fields{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;flex:0}
+body .login-page .returning-wrapper .inputs{display:flex!important;flex-direction:column;align-items:stretch;text-align:start;margin-bottom:18px}
+body .login-page .returning-wrapper .inputs[style*="none"]{display:none!important}
+body .login-page .returning-wrapper .inputs label{width:auto;text-align:start;margin:0 0 8px;font:600 12px Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--u-wine)}
+body .login-page .returning-wrapper :is(input[type=email],input[type=text],input[type=password],.login-password){width:100%!important;max-width:none;box-sizing:border-box}
+body .login-page .returning-wrapper input:is([type=email],[type=text],[type=password]){height:48px;padding:0 16px}
+body .login-page .returning-wrapper .inputs.reversed{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px}
+body .login-page .returning-wrapper .inputs.reversed label{margin:0;text-transform:none;letter-spacing:0;font-weight:400;font-size:14px}
+body .login-page .returning-wrapper .forgot-password{margin-inline-start:auto;font-size:14px}
+body .login-page .returning-wrapper .buttons{padding-top:8px!important;margin-top:auto}
+body .login-page .returning-wrapper .login-button{width:100%;margin:0}
+body .login-page .returning-wrapper .inputs{overflow:visible!important;height:auto!important;min-height:0;padding:2px 0 0!important}
+body .login-page .returning-wrapper .inputs.reversed{padding:4px 0!important;margin:4px 0 22px}
+body .login-page .new-wrapper .buttons .button-1{white-space:nowrap;flex:1 1 auto;padding-inline:22px}
+body .login-page .returning-wrapper .form-fields{overflow:visible!important;height:auto!important;max-height:none!important}
